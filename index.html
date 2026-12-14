@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ledger — Personal Finance</title>
+<style>
+:root{--bg:#090a0b;--panel:#111315;--panel2:#15181a;--line:#292b2b;--muted:#888b89;--text:#f1f0eb;--gold:#c9b98d;--green:#9bc6a8;--red:#d38f87;--radius:13px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.01em}
+button,input,select{font:inherit}button{cursor:pointer}
+.shell{min-height:100vh;display:grid;grid-template-columns:220px 1fr}
+aside{border-right:1px solid var(--line);padding:26px 17px;display:flex;flex-direction:column;gap:30px;background:#0b0c0d;position:sticky;top:0;height:100vh}
+.brand{font:25px/1 Georgia,serif;letter-spacing:-1px;padding:4px 10px}.brand small{display:block;font:9px/1.4 system-ui;letter-spacing:.23em;color:var(--muted);margin-top:9px}
+.navlabel{font-size:9px;color:#6f7270;letter-spacing:.2em;padding:0 11px;margin-bottom:8px}.nav{display:grid;gap:5px}.nav button{border:1px solid transparent;background:none;color:#a5a7a4;text-align:left;padding:10px 11px;border-radius:8px;display:flex;gap:11px;align-items:center}.nav button.active,.nav button:hover{background:#17191a;border-color:#292b2b;color:#f5f2e9}.nav .ico{width:17px;text-align:center;color:var(--gold)}
+.sidebottom{margin-top:auto;border-top:1px solid var(--line);padding:17px 10px 0;color:var(--muted);font-size:11px}.save-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);margin-right:7px}
+main{min-width:0;padding:28px clamp(20px,4vw,58px) 60px;max-width:1600px;width:100%;margin:auto}
+.top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:19px;margin-bottom:28px;gap:16px}
+.eyebrow{font-size:9px;letter-spacing:.24em;color:var(--muted);text-transform:uppercase}.top h1{font:32px/1.12 Georgia,serif;font-weight:400;margin:6px 0 0;letter-spacing:-.7px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid #393b38;background:#17191a;color:#e7e5de;padding:9px 13px;border-radius:7px;font-size:12px}.btn:hover{border-color:var(--gold)}.btn.primary{background:var(--gold);color:#10110f;border-color:var(--gold);font-weight:650}.btn.danger{color:var(--red)}
+.page{display:none}.page.active{display:block}
+.hero{display:grid;grid-template-columns:1.45fr 1fr;gap:13px;margin-bottom:14px}
+.card{background:linear-gradient(145deg,#141617,#101213);border:1px solid var(--line);border-radius:var(--radius);padding:19px;min-width:0}
+.card.feature{background:linear-gradient(115deg,#1b1b18,#111312);border-color:#3a382f;position:relative;overflow:hidden}
+.card.feature:after{content:"";position:absolute;width:230px;height:230px;border:1px solid #363329;border-radius:50%;right:-70px;top:-120px;box-shadow:0 0 0 25px #ffffff03,0 0 0 55px #ffffff02}
+.cardlabel{font-size:10px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}.big{font:clamp(30px,4vw,44px)/1.1 Georgia,serif;letter-spacing:-1px;margin:12px 0 8px}.sub{color:var(--muted);font-size:11px}.mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.metric{font:24px/1.2 Georgia,serif;margin-top:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.metric.small{font-size:21px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.sectionhead{display:flex;align-items:end;justify-content:space-between;margin:28px 0 12px;gap:12px}.sectionhead h2{font:23px Georgia,serif;font-weight:400;margin:0}.sectionhead p{font-size:11px;color:var(--muted);margin:4px 0 0}
+.grid2{display:grid;grid-template-columns:1.2fr .8fr;gap:13px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.chartbox{height:210px;margin-top:13px;position:relative}.chartbox canvas{width:100%;height:100%}
+.legend{display:flex;gap:15px;flex-wrap:wrap;color:var(--muted);font-size:10px;margin-top:9px}.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:var(--gold)}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:left;color:#777b78;font-size:9px;font-weight:500;letter-spacing:.15em;text-transform:uppercase;padding:11px 9px;border-bottom:1px solid var(--line)}td{padding:13px 9px;border-bottom:1px solid #222526;font-size:12px}tbody tr:last-child td{border-bottom:0}.right{text-align:right}.positive{color:var(--green)}.negative{color:var(--red)}.muted{color:var(--muted)}
+.pill{border:1px solid #333735;color:#b9bcb7;border-radius:20px;padding:4px 8px;font-size:10px}.empty{padding:27px 12px;text-align:center;color:var(--muted);font-size:12px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:grid;gap:6px}.field label{font-size:10px;color:#a3a6a1;letter-spacing:.08em}.field input,.field select{width:100%;background:#0c0e0f;border:1px solid #333735;color:var(--text);border-radius:7px;padding:10px 11px;outline:none}.field input:focus,.field select:focus{border-color:var(--gold)}
+.formcard{margin-bottom:14px}.formactions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.progress{height:7px;border-radius:9px;background:#292c2b;overflow:hidden;margin:12px 0 8px}.progress span{height:100%;display:block;background:var(--gold);border-radius:9px}
+.goalrow{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.toast{position:fixed;bottom:20px;right:20px;background:#202522;border:1px solid #48584d;color:#d8e9dc;padding:11px 15px;border-radius:8px;font-size:12px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:none}
+.mobilebar{display:none}
+@media(max-width:850px){.shell{grid-template-columns:1fr}aside{height:auto;position:relative;padding:12px 16px;border-right:0;border-bottom:1px solid var(--line);gap:12px}.brand{font-size:21px}.brand small{display:inline;margin-left:9px}.navlabel,.sidebottom{display:none}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:8px 10px}.hero,.grid2{grid-template-columns:1fr}.mini-grid{grid-template-columns:repeat(3,1fr)}main{padding:20px 16px 45px}.top h1{font-size:27px}}
+@media(max-width:520px){.mini-grid,.grid3{grid-template-columns:1fr 1fr}.mini-grid .card:last-child{grid-column:span 2}.top{align-items:flex-start;flex-direction:column}.actions{width:100%}.formgrid{grid-template-columns:1fr}.big{font-size:34px}}
+</style>
+<link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#090a0b"></head>
+<body>
+<div class="shell">
+<aside>
+  <div class="brand">ledger.<small>PERSONAL FINANCE</small></div>
+  <div><div class="navlabel">WORKSPACE</div><nav class="nav">
+    <button class="active" data-page="overview"><span class="ico">◫</span>Overview</button>
+    <button data-page="activity"><span class="ico">↕</span>Transactions</button>
+    <button data-page="investments"><span class="ico">⌁</span>Investments</button>
+    <button data-page="budgets"><span class="ico">◎</span>Budgets & goals</button>
+  </nav></div>
+  <div class="sidebottom"><div><span class="save-dot"></span><span id="saveStatus">Saved locally</span></div><div style="margin-top:8px">Your data stays in this browser.</div></div>
+</aside>
+<main>
+  <header class="top">
+    <div><div class="eyebrow" id="dateLabel">PERSONAL FINANCE / OVERVIEW</div><h1 id="pageTitle">Your finances, at a glance.</h1></div>
+    <div class="actions"><button class="btn" id="exportBtn">↓ Export backup</button><button class="btn" id="importBtn">↑ Import backup</button><input id="importFile" type="file" accept="application/json" hidden><button class="btn primary" id="quickAdd">＋ Add transaction</button></div>
+  </header>
+
+  <section class="page active" id="overview">
+    <div class="hero">
+      <div class="card feature"><div class="cardlabel">Total net worth</div><div class="big" id="netWorth">$0.00</div><div class="sub">Cash balance + current investment value</div></div>
+      <div class="card"><div class="cardlabel">Available cash</div><div class="big" id="cashBalance">$0.00</div><div class="sub">Opening balance plus recorded activity</div></div>
+    </div>
+    <div class="mini-grid">
+      <div class="card"><div class="cardlabel">Income this month</div><div class="metric positive" id="monthIncome">$0</div></div>
+      <div class="card"><div class="cardlabel">Expenses this month</div><div class="metric negative" id="monthExpense">$0</div></div>
+      <div class="card"><div class="cardlabel">Investments</div><div class="metric" id="portfolioValue">$0</div></div>
+    </div>
+    <div class="grid2">
+      <div><div class="sectionhead"><div><h2>Cash flow</h2><p>Income and expenses over the last six months</p></div><span class="pill">6 MONTHS</span></div><div class="card"><div class="chartbox"><canvas id="cashChart"></canvas></div><div class="legend"><span><i></i>Income</span><span><i style="background:#718b85"></i>Expenses</span></div></div></div>
+      <div><div class="sectionhead"><div><h2>Spending mix</h2><p>Where your money is going</p></div></div><div class="card"><div class="chartbox" style="height:210px"><canvas id="spendChart"></canvas></div><div id="spendLegend" class="legend"></div></div></div>
+    </div>
+    <div class="sectionhead"><div><h2>Recent activity</h2><p>Your latest recorded transactions</p></div><button class="btn" data-goto="activity">View all activity →</button></div>
+    <div class="card tablewrap" id="recentTable"></div>
+  </section>
+
+  <section class="page" id="activity">
+    <div class="sectionhead" style="margin-top:0"><div><h2>Transactions</h2><p>Record income and expenses to keep your cash balance up to date.</p></div></div>
+    <div class="card formcard"><div class="cardlabel" style="margin-bottom:14px">NEW TRANSACTION</div>
+      <form id="transactionForm"><div class="formgrid">
+        <div class="field"><label>Description</label><input name="description" required placeholder="e.g. Weekend shift"></div>
+        <div class="field"><label>Amount (AUD)</label><input name="amount" type="number" min=".01" step=".01" required placeholder="0.00"></div>
+        <div class="field"><label>Type</label><select name="type"><option>Expense</option><option>Income</option></select></div>
+        <div class="field"><label>Category</label><select name="category"><option>General</option><option>Work</option><option>Food</option><option>Transport</option><option>Shopping</option><option>Entertainment</option><option>Subscriptions</option><option>Education</option><option>Gifts</option><option>Other</option></select></div>
+        <div class="field"><label>Date</label><input name="date" type="date" required></div>
+        <div class="field"><label>Account / note (optional)</label><input name="note" placeholder="Cash, bank, extra detail"></div>
+      </div><div class="formactions"><button class="btn primary">Save transaction</button></div></form>
+    </div>
+    <div class="sectionhead"><div><h2>Activity history</h2><p id="transactionCount">0 transactions</p></div><select id="filterType" class="btn"><option value="All">All activity</option><option>Income</option><option>Expense</option></select></div>
+    <div class="card tablewrap" id="transactionTable"></div>
+  </section>
+
+  <section class="page" id="investments">
+    <div class="hero">
+      <div class="card feature"><div class="cardlabel">Portfolio value</div><div class="big" id="invTotal">$0.00</div><div class="sub">Based on the latest prices you enter</div></div>
+      <div class="card"><div class="cardlabel">Total gain / loss</div><div class="big" id="invGain">$0.00</div><div class="sub" id="invReturn">0.00% return on cost</div></div>
+    </div>
+    <div class="sectionhead" style="margin-top:8px"><div><h2>Holdings</h2><p>Shares and ETFs listed on any exchange. Enter values in AUD.</p></div></div>
+    <div class="card formcard"><div class="cardlabel" style="margin-bottom:14px">ADD HOLDING</div><form id="holdingForm"><div class="formgrid">
+      <div class="field"><label>Ticker / code</label><input name="ticker" required placeholder="e.g. VAS, A200, IVV"></div>
+      <div class="field"><label>Investment name (optional)</label><input name="name" placeholder="ETF or company"></div>
+      <div class="field"><label>Position type</label><select name="side"><option>Long</option><option>Short</option></select></div><div class="field"><label>Units held</label><input name="units" type="number" min=".000001" step="any" required placeholder="0"></div>
+      <div class="field"><label>Average buy price (AUD / unit)</label><input name="cost" type="number" min="0" step="any" required placeholder="0.00"></div>
+      <div class="field"><label>Current price (AUD / unit)</label><input name="price" type="number" min="0" step="any" required placeholder="0.00"></div>
+      <div class="field"><label>Market / exchange (optional)</label><input name="market" placeholder="ASX, NYSE, NASDAQ"></div>
+    </div><div class="formactions"><button class="btn primary">Add to portfolio</button></div></form></div>
+    <div class="grid2"><div class="card tablewrap" id="holdingsTable"></div><div class="card"><div class="cardlabel">PORTFOLIO ALLOCATION</div><div class="chartbox"><canvas id="allocationChart"></canvas></div><div id="allocationLegend" class="legend"></div></div></div>
+    <p class="sub" style="margin-top:13px">Prices are manually maintained; this version does not connect to a broker or fetch live quotes. Update current prices when you want to refresh your valuation.</p>
+  </section>
+
+  <section class="page" id="budgets">
+    <div class="sectionhead" style="margin-top:0"><div><h2>Budgets & savings goals</h2><p>Set monthly spending limits and track what you're saving towards.</p></div></div>
+    <div class="grid2">
+      <div class="card"><button id="addBudgetBtn" hidden type="button"></button><div class="cardlabel">MONTHLY BUDGETS</div><div class="sub">Track all spending or a single category</div>
+<form id="budgetForm" style="margin-top:15px"><div class="field"><label>BUDGET NAME</label><input name="name" required placeholder="e.g. Monthly spending"></div>
+<div class="field" style="margin-top:10px"><label>BUDGET SCOPE</label><select name="scope" id="budgetScope"><option value="all">All spending</option><option value="category">Specific category</option></select></div>
+<div class="field" id="budgetCategoryField" style="margin-top:10px;display:none"><label>CATEGORY</label><select name="category"><option>Food</option><option>Transport</option><option>Shopping</option><option>Entertainment</option><option>Subscriptions</option><option>Education</option><option>Health</option><option>Personal care</option><option>Gifts</option><option>Other</option></select></div>
+<div class="field" style="margin-top:10px"><label>MONTHLY LIMIT (AUD)</label><input name="limit" type="number" min=".01" step=".01" required placeholder="120"></div>
+<div class="formactions"><button class="btn primary">Create budget</button></div><div id="budgetFormError" class="sub"></div></form><div id="budgetList" style="margin-top:15px"></div></div>
+      <div class="card"><div class="cardlabel">SAVINGS GOALS</div><div class="sub">Give your savings a target</div>
+        <form id="goalForm" style="margin-top:15px"><div class="field"><label>Goal name</label><input name="name" required placeholder="e.g. New laptop"></div><div class="field" style="margin-top:10px"><label>Target amount (AUD)</label><input name="target" type="number" min=".01" required placeholder="1000"></div><div class="field" style="margin-top:10px"><label>Amount saved (AUD)</label><input name="saved" type="number" min="0" value="0" required></div><div class="formactions"><button class="btn primary">Add goal</button></div></form><div id="goalList"></div>
+      </div>
+    </div>
+    <div class="card formcard" style="margin-top:14px"><div class="cardlabel">OPENING CASH BALANCE</div><p class="sub">Enter the amount you had before the transactions you are recording here. This avoids double-counting.</p><form id="openingForm" class="row" style="max-width:520px"><div class="field" style="flex:1"><label>Opening balance (AUD)</label><input name="opening" type="number" step=".01" required></div><button class="btn primary" style="margin-top:18px">Update balance</button></form></div>
+  </section>
+</main></div>
+<div class="toast" id="toast">Saved</div>
+<script>
+const KEY='ledger_personal_finance_v1';
+const defaults={opening:0,transactions:[],holdings:[],budgets:[],goals:[]};
+let data=load();
+function load(){try{return {...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return {...defaults}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));document.getElementById('saveStatus').textContent='Saved locally';toast('Changes saved');render()}
+function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove('show'),1800)}
+const money=n=>new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD'}).format(Number(n)||0);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sum=(arr,fn)=>arr.reduce((s,x)=>s+fn(x),0);
+const monthKey=d=>String(d||'').slice(0,7);
+function cash(){return data.opening+sum(data.transactions,t=>t.type==='Income'?t.amount:-t.amount)}
+function portfolio(){return sum(data.holdings,h=>h.units*h.price)}
+function invested(){return sum(data.holdings,h=>h.units*h.cost)}
+function dateToday(){return new Date().toISOString().slice(0,10)}
+function thisMonth(){return dateToday().slice(0,7)}
+function monthly(type){return sum(data.transactions.filter(t=>t.type===type&&monthKey(t.date)===thisMonth()),t=>t.amount)}
+function page(name){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===name));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===name));let titles={overview:['Your finances, at a glance.','PERSONAL FINANCE / OVERVIEW'],activity:['Your money in motion.','PERSONAL FINANCE / TRANSACTIONS'],investments:['Build your portfolio view.','PERSONAL FINANCE / INVESTMENTS'],budgets:['Plan with purpose.','PERSONAL FINANCE / BUDGETS & GOALS']};document.getElementById('pageTitle').textContent=titles[name][0];document.getElementById('dateLabel').textContent=titles[name][1];render()}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>page(b.dataset.page));
+document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>page(b.dataset.goto));
+document.getElementById('quickAdd').onclick=()=>{page('activity');document.querySelector('#transactionForm [name=description]').focus()};
+document.getElementById('transactionForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);data.transactions.unshift({id:crypto.randomUUID(),description:f.get('description'),amount:Number(f.get('amount')),type:f.get('type'),category:f.get('category'),date:f.get('date'),note:f.get('note')});e.target.reset();e.target.elements.date.value=dateToday();save()};
+document.getElementById('holdingForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);data.holdings.push({id:crypto.randomUUID(),ticker:f.get('ticker').toUpperCase(),name:f.get('name'),units:Number(f.get('units')),cost:Number(f.get('cost')),price:Number(f.get('price')),market:f.get('market')});e.target.reset();save()};
+document.getElementById('goalForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);data.goals.push({id:crypto.randomUUID(),name:f.get('name'),target:Number(f.get('target')),saved:Number(f.get('saved'))});e.target.reset();save()};
+document.getElementById('openingForm').onsubmit=e=>{e.preventDefault();data.opening=Number(new FormData(e.target).get('opening'));save()};
+document.getElementById('filterType').onchange=renderTransactions;
+document.getElementById('addBudgetBtn').onclick=()=>{let cat=prompt('Budget category (e.g. Food, Transport):');if(!cat)return;let limit=Number(prompt('Monthly limit in AUD:'));if(!(limit>0))return;data.budgets.push({id:crypto.randomUUID(),category:cat,limit});save()};
+document.getElementById('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify({app:'Ledger',version:1,exported:new Date().toISOString(),data},null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ledger-backup-'+dateToday()+'.json';a.click();URL.revokeObjectURL(a.href);toast('Backup exported')};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').onchange=async e=>{let file=e.target.files[0];if(!file)return;try{let obj=JSON.parse(await file.text());let next=obj.data||obj;if(!Array.isArray(next.transactions)||!Array.isArray(next.holdings))throw Error();data={...defaults,...next};save();toast('Backup imported')}catch(err){alert('That file does not look like a Ledger backup. Your current data has not been changed.')}e.target.value=''};
+function table(rows,headers,empty){if(!rows.length)return `<div class="empty">${empty}</div>`;return `<table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`}
+function renderTransactions(){let type=document.getElementById('filterType').value;let ts=data.transactions.filter(t=>type==='All'||t.type===type);document.getElementById('transactionCount').textContent=`${data.transactions.length} transaction${data.transactions.length===1?'':'s'}`;document.getElementById('transactionTable').innerHTML=table(ts.map(t=>`<tr><td>${esc(t.date)}</td><td>${esc(t.description)}${t.note?`<div class="muted">${esc(t.note)}</div>`:''}</td><td><span class="pill">${esc(t.category)}</span></td><td class="${t.type==='Income'?'positive':'negative'}">${t.type==='Income'?'+':'−'}${money(t.amount)}</td><td class="right"><button class="btn danger" data-del-tx="${t.id}">Remove</button></td></tr>`),['DATE','DESCRIPTION','CATEGORY','AMOUNT',''], 'No transactions yet. Add your first transaction above.');document.querySelectorAll('[data-del-tx]').forEach(b=>b.onclick=()=>{if(confirm('Remove this transaction?')){data.transactions=data.transactions.filter(t=>t.id!==b.dataset.delTx);save()}})}
+function renderHoldings(){let rows=data.holdings.map(h=>{let val=h.units*h.price,gain=h.units*(h.price-h.cost);return `<tr><td><b>${esc(h.ticker)}</b><div class="muted">${esc(h.name||h.market||'')}</div></td><td>${h.units.toLocaleString('en-AU')}</td><td>${money(h.cost)}</td><td>${money(h.price)}</td><td>${money(val)}</td><td class="${gain>=0?'positive':'negative'}">${gain>=0?'+':''}${money(gain)}</td><td><button class="btn" data-edit-price="${h.id}">Edit</button> <button class="btn danger" data-del-h="${h.id}">×</button></td></tr>`});document.getElementById('holdingsTable').innerHTML=table(rows,['HOLDING','UNITS','AVG COST','PRICE','VALUE','GAIN / LOSS',''],'No holdings yet. Add your first share or ETF above.');document.querySelectorAll('[data-del-h]').forEach(b=>b.onclick=()=>{if(confirm('Remove this holding?')){data.holdings=data.holdings.filter(h=>h.id!==b.dataset.delH);save()}});document.querySelectorAll('[data-edit-price]').forEach(b=>b.onclick=()=>{let h=data.holdings.find(x=>x.id===b.dataset.editPrice),p=prompt(`New current price for ${h.ticker} (AUD):`,h.price);if(p!==null&&Number(p)>=0){h.price=Number(p);save()}})}
+function renderBudgets(){let el=document.getElementById('budgetList');el.innerHTML=data.budgets.length?data.budgets.map(b=>{let spent=sum(data.transactions.filter(t=>t.type==='Expense'&&t.category.toLowerCase()===b.category.toLowerCase()&&monthKey(t.date)===thisMonth()),t=>t.amount),pct=Math.min(100,spent/b.limit*100);return `<div style="margin:15px 0"><div class="row"><b>${esc(b.category)}</b><span class="sub">${money(spent)} / ${money(b.limit)}</span></div><div class="progress"><span style="width:${pct}%"></span></div><div class="row"><span class="sub">${pct.toFixed(0)}% used</span><button class="btn danger" data-del-budget="${b.id}">Remove</button></div></div>`}).join(''):'<div class="empty">No budgets set yet. Add a category budget to start tracking.</div>';document.querySelectorAll('[data-del-budget]').forEach(b=>b.onclick=()=>{data.budgets=data.budgets.filter(x=>x.id!==b.dataset.delBudget);save()});document.getElementById('goalList').innerHTML=data.goals.map(g=>`<div style="border-top:1px solid var(--line);padding-top:13px;margin-top:13px"><div class="row"><b>${esc(g.name)}</b><button class="btn danger" data-del-goal="${g.id}">Remove</button></div><div class="progress"><span style="width:${Math.min(100,g.saved/g.target*100)}%"></span></div><div class="row"><span class="sub">${money(g.saved)} saved</span><span class="sub">${money(g.target)} target</span></div><button class="btn" style="margin-top:9px" data-update-goal="${g.id}">Update saved amount</button></div>`).join('')||'<div class="empty">No savings goals yet.</div>';document.querySelectorAll('[data-del-goal]').forEach(b=>b.onclick=()=>{data.goals=data.goals.filter(g=>g.id!==b.dataset.delGoal);save()});document.querySelectorAll('[data-update-goal]').forEach(b=>b.onclick=()=>{let g=data.goals.find(x=>x.id===b.dataset.updateGoal),v=prompt('New amount saved (AUD):',g.saved);if(v!==null&&Number(v)>=0){g.saved=Number(v);save()}})}
+function drawBars(canvas,labels,a,b){let c=canvas.getContext('2d'),w=canvas.width=canvas.clientWidth*devicePixelRatio,h=canvas.height=canvas.clientHeight*devicePixelRatio;c.scale(devicePixelRatio,devicePixelRatio);let W=canvas.clientWidth,H=canvas.clientHeight,max=Math.max(1,...a,...b)*1.15,base=H-27,top=12,usable=base-top;c.strokeStyle='#292d2b';c.fillStyle='#777b78';c.font='10px system-ui';labels.forEach((l,i)=>{let x=30+i*(W-50)/labels.length;c.beginPath();c.moveTo(x,top);c.lineTo(x,base);c.stroke();let bw=Math.min(13,(W-60)/labels.length/3),x1=x-bw-2,x2=x+2;c.fillStyle='#c9b98d';c.fillRect(x1,base-a[i]/max*usable,bw,a[i]/max*usable);c.fillStyle='#718b85';c.fillRect(x2,base-b[i]/max*usable,bw,b[i]/max*usable);c.fillStyle='#858985';c.fillText(l,x-10,H-7)})}
+function drawDonut(canvas,items){let c=canvas.getContext('2d'),w=canvas.width=canvas.clientWidth*devicePixelRatio,h=canvas.height=canvas.clientHeight*devicePixelRatio;c.scale(devicePixelRatio,devicePixelRatio);let W=canvas.clientWidth,H=canvas.clientHeight,x=W/2,y=H/2,r=Math.min(W,H)*.36,inner=r*.65,total=sum(items,i=>i.value),colors=['#c9b98d','#718b85','#9c8873','#8e9ba7','#a78caa','#788e6e','#b27e70'];let angle=-Math.PI/2;items.forEach((it,i)=>{let next=angle+(total?it.value/total:0)*Math.PI*2;c.beginPath();c.arc(x,y,r,angle,next);c.arc(x,y,inner,next,angle,true);c.closePath();c.fillStyle=colors[i%colors.length];c.fill();angle=next});c.fillStyle='#f1f0eb';c.textAlign='center';c.font='20px Georgia';c.fillText(items.length?money(total).replace('.00',''):'$0',x,y+4);c.font='9px system-ui';c.fillStyle='#858985';c.fillText('TOTAL',x,y+19)}
+function renderCharts(){let labels=[],inc=[],out=[];for(let i=5;i>=0;i--){let d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);let key=d.toISOString().slice(0,7);labels.push(d.toLocaleString('en-AU',{month:'short'}));inc.push(sum(data.transactions.filter(t=>t.type==='Income'&&monthKey(t.date)===key),t=>t.amount));out.push(sum(data.transactions.filter(t=>t.type==='Expense'&&monthKey(t.date)===key),t=>t.amount))}drawBars(document.getElementById('cashChart'),labels,inc,out);let cats={};data.transactions.filter(t=>t.type==='Expense').forEach(t=>cats[t.category]=(cats[t.category]||0)+t.amount);let spend=Object.entries(cats).map(([name,value])=>({name,value}));drawDonut(document.getElementById('spendChart'),spend);document.getElementById('spendLegend').innerHTML=spend.length?spend.slice(0,5).map((s,i)=>`<span>${esc(s.name)} · ${money(s.value)}</span>`).join(''):'<span>No expenses recorded</span>';let alloc=data.holdings.map(h=>({name:h.ticker,value:h.units*h.price}));drawDonut(document.getElementById('allocationChart'),alloc);document.getElementById('allocationLegend').innerHTML=alloc.map(a=>`<span>${esc(a.name)} · ${money(a.value)}</span>`).join('')||'<span>No holdings recorded</span>'}
+function render(){let p=portfolio(),cost=invested(),gain=p-cost;document.getElementById('netWorth').textContent=money(cash()+p);document.getElementById('cashBalance').textContent=money(cash());document.getElementById('monthIncome').textContent=money(monthly('Income'));document.getElementById('monthExpense').textContent=money(monthly('Expense'));document.getElementById('portfolioValue').textContent=money(p);document.getElementById('invTotal').textContent=money(p);let ge=document.getElementById('invGain');ge.textContent=(gain>=0?'+':'−')+money(Math.abs(gain));ge.className='big '+(gain>=0?'positive':'negative');document.getElementById('invReturn').textContent=(cost?((gain/cost)*100).toFixed(2):'0.00')+'% return on cost';document.getElementById('recentTable').innerHTML=table(data.transactions.slice(0,5).map(t=>`<tr><td>${esc(t.date)}</td><td>${esc(t.description)}</td><td>${esc(t.category)}</td><td class="${t.type==='Income'?'positive':'negative'}">${t.type==='Income'?'+':'−'}${money(t.amount)}</td></tr>`),['DATE','DESCRIPTION','CATEGORY','AMOUNT'],'Nothing here yet. Add a transaction to see your activity.');renderTransactions();renderHoldings();renderBudgets();renderCharts();let opening=document.querySelector('#openingForm [name=opening]');if(document.activeElement!==opening)opening.value=data.opening}
+document.querySelector('#transactionForm [name=date]').value=dateToday();
+render();
+window.addEventListener('resize',()=>renderCharts());
+</script>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s), num=x=>Number.isFinite(Number(x))?Number(x):0, norm=x=>String(x??'').trim().toLowerCase(), uid=()=>crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2);
+const income=['Wages','Salary','Allowance','Business','Interest','Refund','Gift','Other income'];
+const expense=['Food','Transport','Shopping','Entertainment','Subscriptions','Education','Health','Personal care','Gifts','Other'];
+data.holdings=(data.holdings||[]).map(h=>({...h,side:h.side==='Short'?'Short':'Long'}));
+data.budgets=(data.budgets||[]).map(b=>({...b,name:b.name||b.category||'Budget',scope:b.scope||(b.category==='*'?'all':'category'),category:b.category||'*'}));
+const tf=$('#transactionForm'), typ=tf.elements.type, cat=tf.elements.category;
+function categories(){let old=cat.value, list=typ.value==='Income'?income:expense;cat.innerHTML=list.map(x=>`<option>${x}</option>`).join('');if(list.includes(old))cat.value=old}
+typ.addEventListener('change',categories);categories();
+window.portfolio=()=>data.holdings.reduce((s,h)=>s+num(h.units)*num(h.price)*(h.side==='Short'?-1:1),0);
+window.invested=()=>data.holdings.reduce((s,h)=>s+num(h.units)*num(h.cost)*(h.side==='Short'?-1:1),0);
+window.renderHoldings=()=>{
+let rows=data.holdings.map(h=>{let val=num(h.units)*num(h.price)*(h.side==='Short'?-1:1), gain=num(h.units)*(h.side==='Short'?num(h.cost)-num(h.price):num(h.price)-num(h.cost));return `<tr><td><b>${esc(h.ticker)}</b><div class="muted">${esc(h.name||h.market||'')} · ${h.side}</div></td><td>${num(h.units).toLocaleString('en-AU')}</td><td>${money(h.cost)}</td><td>${money(h.price)}</td><td class="${val<0?'negative':'positive'}">${money(val)}</td><td class="${gain>=0?'positive':'negative'}">${gain>=0?'+':'−'}${money(Math.abs(gain))}</td><td><button class="btn" data-edit-price="${esc(h.id)}">Edit</button> <button class="btn danger" data-del-h="${esc(h.id)}">×</button></td></tr>`});
+$('#holdingsTable').innerHTML=table(rows,['HOLDING','UNITS','AVG COST','PRICE','SIGNED VALUE','GAIN / LOSS',''],'No holdings yet.');
+document.querySelectorAll('[data-del-h]').forEach(b=>b.onclick=()=>{if(confirm('Remove holding?')){data.holdings=data.holdings.filter(h=>String(h.id)!==b.dataset.delH);save()}});
+document.querySelectorAll('[data-edit-price]').forEach(b=>b.onclick=()=>{let h=data.holdings.find(x=>String(x.id)===b.dataset.editPrice),v=prompt('New current price (AUD):',h.price);if(v!==null&&v.trim()!==''&&Number.isFinite(Number(v))&&Number(v)>=0){h.price=Number(v);save()}});
+};
+$('#holdingForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),u=Number(f.get('units')),c=Number(f.get('cost')),p=Number(f.get('price'));if(!(u>0)||c<0||p<0||![u,c,p].every(Number.isFinite)){alert('Enter positive units and non-negative prices.');return}data.holdings.push({id:uid(),ticker:String(f.get('ticker')).trim().toUpperCase(),name:f.get('name'),units:u,cost:c,price:p,market:f.get('market'),side:f.get('side')==='Short'?'Short':'Long'});e.target.reset();save()};
+$('#budgetScope').onchange=e=>$('#budgetCategoryField').style.display=e.target.value==='category'?'grid':'none';
+$('#budgetForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),name=String(f.get('name')).trim(),limit=Number(f.get('limit')),scope=f.get('scope');if(!name||!Number.isFinite(limit)||limit<=0){$('#budgetFormError').textContent='Enter a budget name and a limit greater than $0.';return}data.budgets.push({id:uid(),name,scope,category:scope==='all'?'*':f.get('category'),limit});e.target.reset();$('#budgetCategoryField').style.display='none';$('#budgetFormError').textContent='';save()};
+window.renderBudgets=()=>{
+let month=thisMonth();
+$('#budgetList').innerHTML=data.budgets.map(b=>{let all=b.scope==='all'||b.category==='*',spent=sum(data.transactions.filter(t=>t.type==='Expense'&&monthKey(t.date)===month&&(all||norm(t.category)===norm(b.category))),t=>num(t.amount)),limit=num(b.limit),pct=limit>0?spent/limit*100:0,left=limit-spent,over=left<0;return `<div style="border-top:1px solid var(--line);padding:14px 0"><div class="row"><div><b>${esc(b.name||b.category)}</b><div class="sub">${all?'All spending':esc(b.category)} · This month</div></div><b>${money(spent)} / ${money(limit)}</b></div><div class="progress"><span style="width:${Math.min(100,pct)}%;${over?'background:var(--red)':''}"></span></div><div class="row"><span class="sub ${over?'negative':''}">${over?money(-left)+' over budget':money(left)+' remaining'} · ${pct.toFixed(0)}% used</span><button class="btn danger" data-del-budget="${esc(b.id)}">Remove</button></div></div>`}).join('')||'<div class="empty">No budgets yet.</div>';
+document.querySelectorAll('[data-del-budget]').forEach(b=>b.onclick=()=>{if(confirm('Remove budget?')){data.budgets=data.budgets.filter(x=>String(x.id)!==b.dataset.delBudget);save()}});
+$('#goalList').innerHTML=data.goals.map(g=>{let target=num(g.target),saved=num(g.saved),pct=target>0?saved/target*100:0;return `<div style="border-top:1px solid var(--line);padding-top:13px;margin-top:13px"><div class="row"><b>${esc(g.name)}</b><button class="btn danger" data-del-goal="${esc(g.id)}">Remove</button></div><div class="progress"><span style="width:${Math.min(100,Math.max(0,pct))}%"></span></div><div class="row"><span class="sub">${money(saved)} saved · ${pct.toFixed(0)}%</span><span class="sub">${money(target)} target</span></div><button class="btn" style="margin-top:9px" data-update-goal="${esc(g.id)}">Update saved amount</button></div>`}).join('')||'<div class="empty">No savings goals yet.</div>';
+document.querySelectorAll('[data-del-goal]').forEach(b=>b.onclick=()=>{if(confirm('Remove goal?')){data.goals=data.goals.filter(g=>String(g.id)!==b.dataset.delGoal);save()}});
+document.querySelectorAll('[data-update-goal]').forEach(b=>b.onclick=()=>{let g=data.goals.find(x=>String(x.id)===b.dataset.updateGoal),v=prompt('New amount saved (AUD):',g.saved);if(v!==null&&v.trim()!==''&&Number.isFinite(Number(v))&&Number(v)>=0){g.saved=Number(v);save()}});
+};
+$('#goalForm').onsubmit=null;$('#goalForm').addEventListener('submit',e=>{e.preventDefault();let f=new FormData(e.target),name=String(f.get('name')).trim(),target=Number(f.get('target')),saved=Number(f.get('saved'));if(!name||!Number.isFinite(target)||target<=0||!Number.isFinite(saved)||saved<0){alert('Enter a goal name, a target above $0, and a saved amount of $0 or more.');return}data.goals.push({id:uid(),name,target,saved});e.target.reset();save()});
+tf.onsubmit=e=>{e.preventDefault();let f=new FormData(tf),amount=Number(f.get('amount'));if(!Number.isFinite(amount)||amount<=0){alert('Amount must be greater than $0.');return}data.transactions.unshift({id:uid(),description:String(f.get('description')).trim(),amount,type:f.get('type'),category:f.get('category'),date:f.get('date'),note:f.get('note')});tf.reset();tf.elements.date.value=new Date().toLocaleDateString('en-CA');categories();save()};
+const baseCharts=window.renderCharts;
+window.renderCharts=()=>{baseCharts();let a=data.holdings.map(h=>({name:`${h.ticker} (${h.side||'Long'})`,value:num(h.units)*num(h.price)}));drawDonut($('#allocationChart'),a);$('#allocationLegend').innerHTML=a.map(x=>`<span>${esc(x.name)} · ${money(x.value)}</span>`).join('')||'<span>No holdings recorded</span>'};
+window.render=()=>{
+let p=portfolio(),gain=data.holdings.reduce((s,h)=>s+num(h.units)*(h.side==='Short'?num(h.cost)-num(h.price):num(h.price)-num(h.cost)),0),gross=sum(data.holdings,h=>num(h.units)*num(h.cost));
+$('#netWorth').textContent=money(cash()+p);$('#cashBalance').textContent=money(cash());$('#monthIncome').textContent=money(monthly('Income'));$('#monthExpense').textContent=money(monthly('Expense'));$('#portfolioValue').textContent=money(p);$('#invTotal').textContent=money(p);let ge=$('#invGain');ge.textContent=(gain>=0?'+':'−')+money(Math.abs(gain));ge.className='big '+(gain>=0?'positive':'negative');$('#invReturn').textContent=(gross?gain/gross*100:0).toFixed(2)+'% return on gross cost';
+$('#recentTable').innerHTML=table(data.transactions.slice(0,5).map(t=>`<tr><td>${esc(t.date)}</td><td>${esc(t.description)}</td><td>${esc(t.category)}</td><td class="${t.type==='Income'?'positive':'negative'}">${t.type==='Income'?'+':'−'}${money(t.amount)}</td></tr>`),['DATE','DESCRIPTION','CATEGORY','AMOUNT'],'Nothing here yet.');renderTransactions();renderHoldings();renderBudgets();renderCharts();let op=$('#openingForm [name=opening]');if(document.activeElement!==op)op.value=data.opening;
+};
+const originalSave=save;
+window.save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));$('#saveStatus').textContent='Saved locally';toast('Changes saved');render()}catch(err){alert('Could not save locally. Export a backup and check available browser storage.')}};
+const localDate=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+tf.elements.date.value=localDate();render();
+})();
+</script>
+<script>if("serviceWorker" in navigator && location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));</script></body>
+</html>

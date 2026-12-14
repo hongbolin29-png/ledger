@@ -1,0 +1,29 @@
+{
+  "name": "ledger-personal-finance",
+  "version": "1.0.0",
+  "description": "Ledger personal finance",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "build:mac": "electron-builder --mac dmg --arm64"
+  },
+  "devDependencies": {
+    "electron": "^34.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.ledger.finance",
+    "productName": "Ledger",
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.finance"
+    },
+    "files": [
+      "main.cjs",
+      "app/**/*",
+      "package.json"
+    ]
+  }
+}
